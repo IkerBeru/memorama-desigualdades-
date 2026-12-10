@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorama de la equidad</title>
+<style>
+:root{--tinta:#1f2547;--indigo:#4f5bd5;--menta:#14b8a6;--sol:#f5b942;--fondo:#eef1fb;--borde:#dfe4f7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--tinta);background:radial-gradient(circle at 10% 0,#dfe6ff 0,transparent 40%),radial-gradient(circle at 100% 100%,#d8f5ef 0,transparent 40%),var(--fondo);padding:16px}
+main{max-width:880px;margin:0 auto}
+h1{margin:4px 0 2px;font-size:clamp(1.4rem,4.5vw,2.3rem);letter-spacing:-.5px}
+.sub{margin:0 0 14px;color:#4a5280;font-size:clamp(.85rem,2.4vw,1rem)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.dato{background:#fff;border:2px solid var(--borde);border-radius:12px;padding:6px 14px;font-weight:700}
+.dato span{color:var(--indigo)}
+button.reinicio,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 18px;background:var(--indigo);color:#fff;cursor:pointer;margin-left:auto}
+.btn{margin:0}
+button:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+.tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.6vw,14px)}
+.carta{perspective:900px;border:0;background:none;padding:0;aspect-ratio:4/4.8;cursor:pointer;font:inherit;color:inherit}
+.giro{position:relative;display:block;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.carta.volteada .giro,.carta.par .giro{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden}
+.dorso{display:grid;place-items:center;color:#fff;font-size:clamp(1.6rem,6vw,3rem);font-weight:800;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.25) 0 14%,transparent 15%),radial-gradient(circle at 80% 85%,rgba(245,185,66,.55) 0 18%,transparent 19%),var(--indigo);box-shadow:0 4px 0 #3943a8}
+.carta:not(.volteada):not(.par):hover .giro{transform:translateY(-3px)}
+.frente{transform:rotateY(180deg);background:#fff;border:3px solid var(--borde);display:flex;flex-direction:column}
+.frente svg{width:100%;display:block;flex:none}
+.frente b{flex:1;display:grid;place-items:center;text-align:center;padding:3px 4px;font-size:clamp(.58rem,1.9vw,.95rem);line-height:1.15}
+.par .frente{border-color:var(--menta);background:#effcf9}
+.velo{position:fixed;inset:0;background:rgba(31,37,71,.55);display:none;place-items:center;padding:16px;z-index:5}
+.velo.abierto{display:grid}
+.modal{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:22px;max-height:92vh;overflow:auto;animation:sube .35s ease}
+@keyframes sube{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{margin:6px 0 10px;font-size:1.35rem}
+.etiqueta{display:inline-block;background:#fff3d6;border-radius:8px;padding:3px 10px;font-weight:700;font-size:.85rem}
+.modal h3{margin:12px 0 2px;font-size:.95rem;color:var(--indigo)}
+.modal p{margin:0;line-height:1.5}
+.modal .btn{margin-top:16px;width:100%}
+.meta{text-align:center}
+.meta .big{font-size:3rem}
+@media (prefers-reduced-motion:reduce){.giro{transition:none}.modal{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Memorama de la equidad</h1>
+  <p class="sub">Encuentra los pares y descubre cómo reconocer y frenar la desigualdad en la vida diaria.</p>
+  <div class="barra">
+    <div class="dato">Movimientos: <span id="mov">0</span></div>
+    <div class="dato">Pares: <span id="pares">0</span>/6</div>
+    <button class="reinicio" id="reiniciar">Reiniciar juego</button>
+  </div>
+  <section class="tablero" id="tablero" aria-label="Tablero de memorama"></section>
+</main>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="m-titulo">
+  <div class="modal">
+    <span class="etiqueta" id="m-tipo"></span>
+    <h2 id="m-titulo"></h2>
+    <h3>¿Qué es?</h3><p id="m-que"></p>
+    <h3>¿Cómo se puede solucionar?</h3><p id="m-sol"></p>
+    <button class="btn" id="m-ok">Seguir jugando</button>
+  </div>
+</div>
+
+<div class="velo" id="final" role="dialog" aria-modal="true" aria-labelledby="f-titulo">
+  <div class="modal meta">
+    <div class="big" aria-hidden="true">🎉</div>
+    <h2 id="f-titulo">¡Felicidades! Completaste el memorama</h2>
+    <p>Lo lograste en <b id="f-mov"></b> movimientos.</p>
+    <p style="margin-top:12px">La igualdad no es dar lo mismo a todos, sino asegurar que cada persona tenga lo que necesita para participar plenamente. La inclusión empieza cuando miramos, escuchamos y actuamos: cede el lugar, cuestiona los prejuicios, comparte recursos y defiende a quien es excluido. Una comunidad equitativa nos beneficia a todos.</p>
+    <button class="btn" id="f-ok">Jugar de nuevo</button>
+  </div>
+</div>
+
+<script>
+const base = '<rect width="120" height="80" fill="';
+const S = {
+rampa: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#cde7fb"/><rect y="63" width="120" height="17" fill="#8f9aa8"/><rect x="84" y="12" width="34" height="51" fill="#f1c99b"/><rect x="95" y="32" width="12" height="31" fill="#6f4e37"/><polygon points="46,63 84,63 84,52" fill="#f5c518"/><rect x="34" y="49" width="44" height="12" rx="4" fill="#e5484d"/><path d="M42 49l5-9h18l7 9z" fill="#b8333a"/><circle cx="44" cy="62" r="5" fill="#2b2b2b"/><circle cx="68" cy="62" r="5" fill="#2b2b2b"/><circle cx="14" cy="38" r="4.5" fill="#f2b98a"/><rect x="10" y="43" width="9" height="11" rx="3" fill="#3b82c4"/><circle cx="14" cy="57" r="8" fill="none" stroke="#333" stroke-width="2"/><path d="M19 50h8" stroke="#333" stroke-width="2"/><circle cx="26" cy="22" r="9" fill="#fff" stroke="#d62828" stroke-width="3"/><path d="M20 28l12-12" stroke="#d62828" stroke-width="3"/></svg>`,
+trabajo: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#f3e8ff"/><rect y="66" width="120" height="14" fill="#cbb8e6"/><rect x="78" y="46" width="40" height="5" fill="#8a5a2b"/><rect x="81" y="51" width="3" height="15" fill="#8a5a2b"/><rect x="111" y="51" width="3" height="15" fill="#8a5a2b"/><circle cx="98" cy="29" r="6" fill="#f2b98a"/><rect x="90" y="35" width="16" height="11" rx="3" fill="#374151"/><circle cx="52" cy="31" r="5" fill="#d9a066"/><rect x="46" y="37" width="12" height="22" rx="3" fill="#2563eb"/><rect x="47" y="59" width="4" height="8" fill="#1e3a8a"/><rect x="54" y="59" width="4" height="8" fill="#1e3a8a"/><rect x="59" y="42" width="14" height="10" fill="#fff" stroke="#16a34a" stroke-width="1.5"/><path d="M62 47l3 3 5-6" stroke="#16a34a" stroke-width="2" fill="none"/><circle cx="20" cy="31" r="5" fill="#f2b98a"/><path d="M14 30q0-9 6-9t6 9v10h-3v-8h-6v8h-3z" fill="#6b3f1d"/><path d="M14 37h12l3 22H11z" fill="#ec4899"/><rect x="14" y="59" width="4" height="8" fill="#9d174d"/><rect x="22" y="59" width="4" height="8" fill="#9d174d"/><rect x="28" y="42" width="11" height="9" fill="#fff" stroke="#9ca3af"/><path d="M30 45h7M30 48h7" stroke="#9ca3af"/><circle cx="52" cy="14" r="7" fill="#16a34a"/><path d="M48.5 14l2.5 3 4.5-6" stroke="#fff" stroke-width="2" fill="none"/><circle cx="20" cy="12" r="7" fill="#dc2626"/><path d="M16.5 8.5l7 7M23.5 8.5l-7 7" stroke="#fff" stroke-width="2"/></svg>`,
+digital: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#fff3d6"/><rect y="64" width="120" height="16" fill="#e0c79a"/><rect x="6" y="50" width="48" height="4" fill="#8a5a2b"/><rect x="10" y="54" width="3" height="12" fill="#8a5a2b"/><rect x="47" y="54" width="3" height="12" fill="#8a5a2b"/><circle cx="30" cy="16" r="5" fill="#f2b98a"/><rect x="24" y="21" width="12" height="14" rx="3" fill="#14b8a6"/><path d="M27 17q3 2 6 0" stroke="#7a3b1d" fill="none"/><rect x="19" y="31" width="22" height="15" rx="1.5" fill="#1f2937"/><rect x="21" y="33" width="18" height="11" fill="#60a5fa"/><rect x="14" y="46" width="32" height="4" rx="1.5" fill="#9ca3af"/><rect x="66" y="50" width="48" height="4" fill="#8a5a2b"/><rect x="70" y="54" width="3" height="12" fill="#8a5a2b"/><rect x="107" y="54" width="3" height="12" fill="#8a5a2b"/><circle cx="90" cy="16" r="5" fill="#d9a066"/><rect x="84" y="21" width="12" height="14" rx="3" fill="#f97316"/><path d="M87 20q3-2 6 0" stroke="#7a3b1d" fill="none"/><path d="M87 20q3 1 6 0" stroke="none"/><rect x="72" y="43" width="22" height="7" fill="#d9c9a0" stroke="#8a7a50"/><path d="M96 48l10-8" stroke="#e5b800" stroke-width="3"/><path d="M102 44l5 3" stroke="#e5b800" stroke-width="3"/><path d="M100 42l-2-3" stroke="#555" stroke-width="1.5"/></svg>`,
+banco: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#e6f4ea"/><rect y="64" width="120" height="16" fill="#b7d3bf"/><circle cx="46" cy="13" r="8" fill="#fff" stroke="#555" stroke-width="2"/><path d="M46 8v5l4 2" stroke="#555" stroke-width="1.5" fill="none"/><rect x="86" y="36" width="34" height="28" fill="#4b7bec"/><rect x="90" y="24" width="26" height="12" fill="#cfe0ff"/><circle cx="103" cy="22" r="5.5" fill="#f2b98a"/><rect x="98" y="26" width="10" height="10" rx="2" fill="#1e3a8a"/><circle cx="74" cy="36" r="5" fill="#f2b98a"/><path d="M69 34q5-6 10 0" fill="#3b2a1a"/><rect x="68" y="41" width="12" height="23" rx="3" fill="#ef4444"/><rect x="69" y="52" width="4" height="12" fill="#1f2937"/><rect x="75" y="52" width="4" height="12" fill="#1f2937"/><circle cx="32" cy="38" r="5" fill="#f2b98a"/><path d="M27 37q5-7 10 0" fill="#e5e7eb"/><path d="M26 44q6-3 12 0l2 20H26z" fill="#8b5cf6"/><path d="M42 50l3 14" stroke="#6b4a2b" stroke-width="2"/><path d="M38 48l4 2" stroke="#f2b98a" stroke-width="3"/><path d="M8 64V52M8 52h14" stroke="#9ca3af" stroke-width="2" fill="none"/><circle cx="28" cy="18" r="2" fill="#555"/><circle cx="35" cy="18" r="2" fill="#555"/><circle cx="42" cy="18" r="2" fill="#555"/></svg>`,
+barda: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#d9f2ff"/><rect y="8" width="120" height="28" fill="#7bc96f"/><circle cx="15" cy="27" r="3" fill="#2563eb"/><circle cx="60" cy="25" r="3" fill="#dc2626"/><circle cx="95" cy="28" r="3" fill="#2563eb"/><circle cx="76" cy="30" r="2" fill="#fff" stroke="#333" stroke-width=".6"/><rect y="36" width="120" height="28" fill="#b7793f"/><path d="M10 36v28M30 36v28M50 36v28M70 36v28M90 36v28M110 36v28" stroke="#8a5a2b" stroke-width="1.5"/><rect y="64" width="120" height="16" fill="#8fd18a"/><rect x="34" y="50" width="22" height="14" fill="#d9a441" stroke="#a37a1f" stroke-width="1.5"/><circle cx="45" cy="24" r="5" fill="#f2b98a"/><rect x="40" y="29" width="10" height="16" rx="3" fill="#f59e0b"/><rect x="40" y="45" width="4" height="5" fill="#1e3a8a"/><rect x="46" y="45" width="4" height="5" fill="#1e3a8a"/><path d="M48 22L70 28" stroke="#fff" stroke-dasharray="2 2"/><circle cx="86" cy="43" r="5" fill="#d9a066"/><rect x="81" y="48" width="10" height="12" rx="3" fill="#8b5cf6"/><rect x="81" y="60" width="4" height="4" fill="#1e3a8a"/><rect x="87" y="60" width="4" height="4" fill="#1e3a8a"/><text x="96" y="52" font-size="12" font-weight="bold" fill="#dc2626">?</text></svg>`,
+cultura: `<svg viewBox="0 0 120 80" aria-hidden="true">${base}#fde7ef"/><rect y="64" width="120" height="16" fill="#e5b8c8"/><g fill="#f2b98a"><circle cx="14" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="58" cy="30" r="5"/></g><g fill="#64748b"><rect x="8" y="35" width="12" height="25" rx="3"/><rect x="30" y="35" width="12" height="25" rx="3"/><rect x="52" y="35" width="12" height="25" rx="3"/></g><path d="M19 40l22-5M41 40l12-6M63 40l14-4" stroke="#f2b98a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M10 60v4M16 60v4M32 60v4M38 60v4M54 60v4M60 60v4" stroke="#334155" stroke-width="3"/><circle cx="98" cy="30" r="5" fill="#c68642"/><path d="M92 28q6-8 12 0" fill="#1f1f1f"/><path d="M92 29v10M104 29v10" stroke="#1f1f1f" stroke-width="2"/><polygon points="90,36 106,36 111,64 85,64" fill="#e63946"/><rect x="90" y="40" width="16" height="3" fill="#06d6a0"/><path d="M87 54l4-3 4 3 4-3 4 3 4-3 4 3 3-2" stroke="#ffd166" fill="none" stroke-width="2"/><rect x="29" y="6" width="26" height="13" rx="6" fill="#fff" stroke="#be123c" stroke-width="1.5"/><text x="42" y="16" font-size="10" font-weight="bold" text-anchor="middle" fill="#be123c">¡Qué raro!</text></svg>`
+};
+const D = [
+{id:'rampa',svg:S.rampa,t:'Accesibilidad bloqueada',tipo:'Discriminación por discapacidad',
+ que:'Un auto estacionado frente a una rampa impide que personas en silla de ruedas, con carriolas o con movilidad reducida entren a un lugar. Es una barrera física que las deja fuera.',
+ sol:'Respetar y no obstruir los espacios de accesibilidad, reportar a quien los bloquea, aplicar multas y construir edificios con diseño universal desde el inicio.'},
+{id:'trabajo',svg:S.trabajo,t:'Brecha laboral de género',tipo:'Desigualdad de género en el empleo',
+ que:'Con la misma preparación y los mismos documentos, a una mujer se le descarta o se le ofrece menos por prejuicios sobre su género, mientras que a un hombre se le contrata.',
+ sol:'Selecciones con currículos ciegos, salario igual por trabajo igual, transparencia salarial, y licencias y cuidados compartidos entre mujeres y hombres.'},
+{id:'digital',svg:S.digital,t:'Brecha digital',tipo:'Falta de oportunidades educativas',
+ que:'Mientras unas personas estudian con equipo moderno e internet, otras solo cuentan con materiales viejos o dañados. Esa diferencia limita su aprendizaje y su futuro.',
+ sol:'Préstamo y donación de equipos, internet gratuito en escuelas y espacios públicos, becas, útiles suficientes y capacitación digital para docentes y familias.'},
+{id:'banco',svg:S.banco,t:'Adulto mayor ignorado',tipo:'Edadismo (discriminación por edad)',
+ que:'Se pasa por alto a una persona mayor en la fila y se atiende primero a alguien más joven, como si su tiempo y su dignidad valieran menos.',
+ sol:'Respetar filas y cajas preferentes, atender con paciencia, mantener opciones presenciales y no obligar a que todo sea por aplicación.'},
+{id:'barda',svg:S.barda,t:'Igualdad no es equidad',tipo:'Falta de apoyos según la necesidad',
+ que:'Dar lo mismo a todos no basta: un niño ve el partido gracias a una caja alta y el otro no alcanza a ver porque parte de una situación distinta.',
+ sol:'Aplicar la equidad: ofrecer más apoyo a quien más lo necesita, como becas, ajustes de accesibilidad y programas dirigidos, hasta que todos puedan participar.'},
+{id:'cultura',svg:S.cultura,t:'Exclusión cultural',tipo:'Discriminación por origen y cultura',
+ que:'Un grupo señala y aparta a un compañero por usar su vestimenta tradicional. Se castiga la diferencia en vez de valorar la identidad y la riqueza cultural.',
+ sol:'Educación intercultural, respeto y orgullo por las tradiciones, intervenir ante el acoso y contar con protocolos escolares contra la discriminación.'}
+];
+const $ = id => document.getElementById(id);
+let primera = null, bloqueo = false, mov = 0, hallados = 0, ultimo = null;
+
+function mezclar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function iniciar(){
+  primera = null; bloqueo = false; mov = 0; hallados = 0;
+  $('mov').textContent = 0; $('pares').textContent = 0;
+  $('velo').classList.remove('abierto'); $('final').classList.remove('abierto');
+  const tablero = $('tablero'); tablero.innerHTML = '';
+  mezclar([...D, ...D]).forEach(d => {
+    const c = document.createElement('button');
+    c.className = 'carta'; c.dataset.id = d.id; c.setAttribute('aria-label','Carta boca abajo');
+    c.innerHTML = '<span class="giro"><span class="cara dorso" aria-hidden="true">?</span><span class="cara frente">' + d.svg + '<b>' + d.t + '</b></span></span>';
+    c.addEventListener('click', () => voltear(c, d));
+    tablero.appendChild(c);
+  });
+}
+
+function voltear(c, d){
+  if (bloqueo || c.classList.contains('volteada') || c.classList.contains('par')) return;
+  c.classList.add('volteada'); c.setAttribute('aria-label', d.t);
+  if (!primera){ primera = c; return; }
+  mov++; $('mov').textContent = mov;
+  const a = primera; primera = null; bloqueo = true;
+  if (a.dataset.id === c.dataset.id){
+    setTimeout(() => {
+      [a, c].forEach(x => { x.classList.remove('volteada'); x.classList.add('par'); x.disabled = true; });
+      hallados++; $('pares').textContent = hallados;
+      mostrar(d);
+    }, 700);
+  } else {
+    setTimeout(() => {
+      [a, c].forEach(x => { x.classList.remove('volteada'); x.setAttribute('aria-label','Carta boca abajo'); });
+      bloqueo = false;
+    }, 1000);
+  }
+}
+
+function mostrar(d){
+  $('m-tipo').textContent = d.tipo; $('m-titulo').textContent = d.t;
+  $('m-que').textContent = d.que; $('m-sol').textContent = d.sol;
+  $('m-ok').textContent = hallados === 6 ? 'Ver resultado' : 'Seguir jugando';
+  $('velo').classList.add('abierto'); $('m-ok').focus();
+}
+
+$('m-ok').addEventListener('click', () => {
+  $('velo').classList.remove('abierto'); bloqueo = false;
+  if (hallados === 6){ $('f-mov').textContent = mov; $('final').classList.add('abierto'); $('f-ok').focus(); }
+});
+$('f-ok').addEventListener('click', iniciar);
+$('reiniciar').addEventListener('click', iniciar);
+iniciar();
+</script>
+</body>
+</html>
